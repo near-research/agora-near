@@ -9,6 +9,7 @@ import { NEAR_TOKEN_METADATA } from "@/lib/constants";
 import Big from "big.js";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 import { UnstakeDialogHeader } from "./UnstakeDialogHeader";
 import { AssetIcon } from "../../common/AssetIcon";
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -36,6 +37,13 @@ export const UnstakeDialog = ({ closeDialog }: UnstakeDialogProps) => {
   const { unstakeNear, isUnstakingNear, unstakingNearError } = useStakeNear({
     lockupAccountId: lockupAccountId ?? "",
   });
+
+  const { setTransactionActive } = useTransactionGuard();
+
+  useEffect(() => {
+    setTransactionActive(isUnstakingNear);
+    return () => setTransactionActive(false);
+  }, [isUnstakingNear, setTransactionActive]);
 
   const { unstakedBalance, isAvailable: isUnstakedBalanceAvailable } =
     useUnstakedBalance({

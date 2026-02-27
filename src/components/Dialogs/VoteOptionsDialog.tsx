@@ -15,6 +15,7 @@ import { capitalizeFirstLetter } from "@/lib/utils";
 
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useEffect } from "react";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 
 export function VoteOptionsDialog({
   proposal,
@@ -28,6 +29,13 @@ export function VoteOptionsDialog({
   const { signedAccountId } = useNear();
   const { castVote, isVoting, error: votingError } = useCastVote({});
   const [selectedOption, setSelectedOption] = useState<number>();
+
+  const { setTransactionActive } = useTransactionGuard();
+
+  useEffect(() => {
+    setTransactionActive(isVoting);
+    return () => setTransactionActive(false);
+  }, [isVoting, setTransactionActive]);
 
   const { data: votingPower } = useVotingPower(signedAccountId);
 

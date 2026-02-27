@@ -8,6 +8,7 @@ import { useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import Big from "big.js";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 
 export function DelegateDialog({
   delegateAddress,
@@ -29,6 +30,8 @@ export function DelegateDialog({
     trackDelegationFailed,
   } = useAnalytics();
 
+  const { setTransactionActive } = useTransactionGuard();
+
   const { delegateAll, isDelegating, error } = useDelegateAll({
     onSuccess: () => {
       trackDelegationSuccess({
@@ -41,6 +44,11 @@ export function DelegateDialog({
     delegateVotingPower: delegatableVotingPower,
     currentDelegateeAddress: accountInfo?.delegation?.delegatee,
   });
+
+  useEffect(() => {
+    setTransactionActive(isDelegating);
+    return () => setTransactionActive(false);
+  }, [isDelegating, setTransactionActive]);
 
   useEffect(() => {
     if (error) {

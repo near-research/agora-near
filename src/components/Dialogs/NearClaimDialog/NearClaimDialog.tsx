@@ -3,7 +3,10 @@ import { useNear } from "@/contexts/NearContext";
 import { UpdatedButton } from "@/components/Button";
 import { CheckIcon, StarIcon } from "@heroicons/react/24/solid";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useOpenDialog } from "@/components/Dialogs/DialogProvider/DialogProvider";
+import {
+  useOpenDialog,
+  useTransactionGuard,
+} from "@/components/Dialogs/DialogProvider/DialogProvider";
 import { useClaimNearRewards } from "@/hooks/useClaimNearRewards";
 import toast from "react-hot-toast";
 import { convertYoctoToNear } from "@/lib/utils";
@@ -24,6 +27,13 @@ export function NearClaimDialog({ closeDialog }: NearClaimDialogProps) {
     "initial" | "processing" | "success"
   >("initial");
   const [claimedAmount, setClaimedAmount] = useState<string>("0");
+
+  const { setTransactionActive } = useTransactionGuard();
+
+  useEffect(() => {
+    setTransactionActive(currentStep === "processing");
+    return () => setTransactionActive(false);
+  }, [currentStep, setTransactionActive]);
 
   const { batchClaimRewards, isClaiming } = useClaimNearRewards({
     onSuccess: () => {

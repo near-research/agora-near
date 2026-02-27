@@ -8,6 +8,7 @@ import { useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import Big from "big.js";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 
 export function UndelegateDialog({
   delegateAddress,
@@ -29,6 +30,8 @@ export function UndelegateDialog({
     trackUndelegationFailed,
   } = useAnalytics();
 
+  const { setTransactionActive } = useTransactionGuard();
+
   const { undelegate, isUndelegating, error } = useUndelegate({
     onSuccess: () => {
       trackUndelegationSuccess({
@@ -40,6 +43,11 @@ export function UndelegateDialog({
     delegateVotingPower: delegatableVotingPower,
     delegateeAddress: delegateAddress,
   });
+
+  useEffect(() => {
+    setTransactionActive(isUndelegating);
+    return () => setTransactionActive(false);
+  }, [isUndelegating, setTransactionActive]);
 
   useEffect(() => {
     if (error) {

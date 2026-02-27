@@ -13,6 +13,7 @@ import { InformationCircleIcon } from "@heroicons/react/24/outline";
 import Big from "big.js";
 import Image from "next/image";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 import TokenAmount from "../../shared/TokenAmount";
 import { useLockProviderContext } from "../LockProvider";
 import { DepositTooltip } from "./DepositTooltip";
@@ -78,6 +79,13 @@ export const ReviewStep = memo(
       transactionText,
       retryFromCurrentStep,
     } = useDeployLockupAndLockV2();
+
+    const { setTransactionActive } = useTransactionGuard();
+
+    useEffect(() => {
+      setTransactionActive(isSubmitting);
+      return () => setTransactionActive(false);
+    }, [isSubmitting, setTransactionActive]);
 
     const handleShowDisclosures = useCallback(() => {
       setShowDisclosures(true);

@@ -10,7 +10,8 @@ import { useLockNear } from "@/hooks/useLockNear";
 import { yoctoNearToUsdFormatted } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { NEAR_BALANCE_QK } from "@/hooks/useBalance";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 import { useStakingProviderContext } from "../StakingProvider";
 import { StakingSubmitting } from "./StakingSubmitting";
 import { StakingSuccess } from "./StakingSuccess";
@@ -43,6 +44,13 @@ export const StakingReview = ({
   const [stakingStep, setStakingStep] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showDisclosures, setShowDisclosures] = useState(false);
+
+  const { setTransactionActive } = useTransactionGuard();
+
+  useEffect(() => {
+    setTransactionActive(isSubmitting);
+    return () => setTransactionActive(false);
+  }, [isSubmitting, setTransactionActive]);
 
   const queryClient = useQueryClient();
   const { trackStakingTransactionSuccess, trackStakingTransactionFailed } =

@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Big from "big.js";
 import Image from "next/image";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 import TokenAmount from "../../shared/TokenAmount";
 import { useUnlockProviderContext } from "../UnlockProvider";
 import { UnlockWarning } from "./UnlockWarning";
@@ -31,6 +32,13 @@ export const ReviewStep = memo(
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCompleted, setIsCompleted] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const { setTransactionActive } = useTransactionGuard();
+
+    useEffect(() => {
+      setTransactionActive(isSubmitting);
+      return () => setTransactionActive(false);
+    }, [isSubmitting, setTransactionActive]);
 
     const {
       enteredAmount,

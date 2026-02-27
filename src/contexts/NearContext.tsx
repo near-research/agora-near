@@ -648,8 +648,11 @@ export const NearProvider: React.FC<NearProviderProps> = ({
         memo,
       });
 
-      // Use Fireblocks-compatible transaction signing
-      return signAndSendTransactionsWithFireblocksCompat(w, { transactions });
+      // Fireblocks (WalletConnect) cannot batch transactions; handle separately.
+      if (isNearConnectWalletConnect(w)) {
+        return signAndSendTransactionsWithFireblocksCompat(w, { transactions });
+      }
+      return w.signAndSendTransactions({ transactions });
     },
     [buildTransferFungibleTokenTransaction, nearConnector, signedAccountId]
   );

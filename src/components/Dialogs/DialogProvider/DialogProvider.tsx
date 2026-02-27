@@ -3,7 +3,10 @@
 import React, {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
+  useEffect,
+  useMemo,
   useState,
   FC,
 } from "react";
@@ -16,6 +19,14 @@ const DialogContext = createContext<(dialog: DialogType | null) => void>(
   () => {}
 );
 
+const TransactionGuardContext = createContext<{
+  isTransactionActive: boolean;
+  setTransactionActive: (active: boolean) => void;
+}>({
+  isTransactionActive: false,
+  setTransactionActive: () => {},
+});
+
 type Props = {
   children: ReactNode;
 };
@@ -25,9 +36,10 @@ const Modal: FC<
     open: boolean;
     onClose: () => void;
     transparent: boolean | undefined;
+    isTransactionActive: boolean;
     className?: string;
   } & Props
-> = ({ open, children, onClose, transparent, className }) => {
+> = ({ open, children, onClose, transparent, isTransactionActive, className }) => {
   if (!open) return null;
 
   return (
@@ -56,10 +68,12 @@ const Modal: FC<
               className
             )}
           >
-            <XMarkIcon
-              className="h-5 w-5 text-secondary cursor-pointer absolute right-2 top-2"
-              onClick={onClose}
-            />
+            {!isTransactionActive && (
+              <XMarkIcon
+                className="h-5 w-5 text-secondary cursor-pointer absolute right-2 top-2"
+                onClick={onClose}
+              />
+            )}
             {children}
           </motion.div>
         </motion.div>
@@ -70,6 +84,26 @@ const Modal: FC<
 
 export const DialogProvider: FC<Props> = ({ children }) => {
   const [currentDialog, setCurrentDialog] = useState<DialogType | null>(null);
+  const [isTransactionActive, setTransactionActive] = useState(false);
+
+  // Reset guard when dialog closes
+  useEffect(() => {
+    if (!currentDialog) {
+      setTransactionActive(false);
+    }
+  }, [currentDialog]);
+
+  // Guarded close for user-initiated dismiss (backdrop click, X button)
+  const userClose = useCallback(() => {
+    if (!isTransactionActive) {
+      setCurrentDialog(null);
+    }
+  }, [isTransactionActive]);
+
+  const transactionGuardValue = useMemo(
+    () => ({ isTransactionActive, setTransactionActive }),
+    [isTransactionActive]
+  );
 
   const renderedDialog =
     currentDialog &&
@@ -79,18 +113,21 @@ export const DialogProvider: FC<Props> = ({ children }) => {
 
   return (
     <DialogContext.Provider value={setCurrentDialog}>
-      <Modal
-        open={!!currentDialog}
-        onClose={() => setCurrentDialog(null)}
-        transparent={(currentDialog as { transparent?: boolean })?.transparent}
-        className={cn(
-          "max-h-[95vh] overflow-y-auto",
-          (currentDialog as { className?: string })?.className
-        )}
-      >
-        {renderedDialog}
-      </Modal>
-      {children}
+      <TransactionGuardContext.Provider value={transactionGuardValue}>
+        <Modal
+          open={!!currentDialog}
+          onClose={userClose}
+          isTransactionActive={isTransactionActive}
+          transparent={(currentDialog as { transparent?: boolean })?.transparent}
+          className={cn(
+            "max-h-[95vh] overflow-y-auto",
+            (currentDialog as { className?: string })?.className
+          )}
+        >
+          {renderedDialog}
+        </Modal>
+        {children}
+      </TransactionGuardContext.Provider>
     </DialogContext.Provider>
   );
 };
@@ -104,3 +141,5 @@ export const useOpenDialog = () => {
 };
 
 export const useOpenDialogOptional = () => useContext(DialogContext);
+
+export const useTransactionGuard = () => useContext(TransactionGuardContext);

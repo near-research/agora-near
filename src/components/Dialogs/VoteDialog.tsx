@@ -2,8 +2,10 @@
 
 import { useCastVote } from "@/hooks/useCastVote";
 import { ProposalInfo, VotingConfig } from "@/lib/contracts/types/voting";
-import { useEffect, memo } from "react";
+import { useEffect, useCallback, useState, memo } from "react";
 import toast from "react-hot-toast";
+import { TransactionError } from "@/components/TransactionError";
+import { useTransactionGuard } from "@/components/Dialogs/DialogProvider/DialogProvider";
 
 export function LoadingVote() {
   return (
@@ -52,49 +54,63 @@ function NearVoteDialogComponent({
   const { trackVoteCast, trackVoteFailed, trackVoteDialogOpened } =
     useAnalytics();
 
-  useEffect(() => {
-    const castVoteOnMount = async () => {
-      if (
-        !config?.vote_storage_fee ||
-        preSelectedVote === undefined ||
-        !proposal?.snapshot_and_state?.snapshot.block_height
-      ) {
-        toast.error(`Something went wrong`);
-        closeDialog();
-        return;
-      }
+  const [isVoting, setIsVoting] = useState(false);
+  const [voteError, setVoteError] = useState<string | null>(null);
 
-      trackVoteDialogOpened({
-        proposal_id: String(proposal.id),
-        user_voting_power: votingPower || "0",
+  const { setTransactionActive } = useTransactionGuard();
+
+  useEffect(() => {
+    setTransactionActive(isVoting);
+    return () => setTransactionActive(false);
+  }, [isVoting, setTransactionActive]);
+
+  const doCastVote = useCallback(async () => {
+    if (
+      !config?.vote_storage_fee ||
+      preSelectedVote === undefined ||
+      !proposal?.snapshot_and_state?.snapshot.block_height
+    ) {
+      toast.error(`Something went wrong`);
+      closeDialog();
+      return;
+    }
+
+    trackVoteDialogOpened({
+      proposal_id: String(proposal.id),
+      user_voting_power: votingPower || "0",
+    });
+
+    setIsVoting(true);
+    try {
+      const result = await castVote({
+        proposalId: proposal.id,
+        voteIndex: preSelectedVote,
+        blockId: proposal.snapshot_and_state.snapshot.block_height,
+        voteStorageFee: config.vote_storage_fee,
       });
 
-      try {
-        const result = await castVote({
-          proposalId: proposal.id,
-          voteIndex: preSelectedVote,
-          blockId: proposal.snapshot_and_state.snapshot.block_height,
-          voteStorageFee: config.vote_storage_fee,
-        });
+      trackVoteCast({
+        proposal_id: String(proposal.id),
+        vote_choice: proposal.voting_options[preSelectedVote],
+        voting_power_used: votingPower || "0",
+        tx_hash: (result as any)?.transaction_outcome?.id || "unknown",
+      });
 
-        trackVoteCast({
-          proposal_id: String(proposal.id),
-          vote_choice: proposal.voting_options[preSelectedVote],
-          voting_power_used: votingPower || "0",
-          tx_hash: (result as any)?.transaction_outcome?.id || "unknown",
-        });
-      } catch (error) {
-        console.error(`Error casting vote: ${error}`);
-        trackVoteFailed({
-          proposal_id: String(proposal.id),
-          error_type: "vote_error",
-        });
-      } finally {
-        closeDialog();
-      }
-    };
-
-    castVoteOnMount();
+      closeDialog();
+    } catch (error) {
+      console.error(`Error casting vote: ${error}`);
+      trackVoteFailed({
+        proposal_id: String(proposal.id),
+        error_type: "vote_error",
+      });
+      setVoteError(
+        error instanceof Error
+          ? error.message
+          : "An error occurred while casting your vote"
+      );
+    } finally {
+      setIsVoting(false);
+    }
   }, [
     castVote,
     closeDialog,
@@ -102,12 +118,30 @@ function NearVoteDialogComponent({
     preSelectedVote,
     proposal?.id,
     proposal?.snapshot_and_state?.snapshot.block_height,
+    proposal.voting_options,
     trackVoteCast,
     trackVoteFailed,
     trackVoteDialogOpened,
     votingPower,
-    proposal.voting_options,
   ]);
+
+  useEffect(() => {
+    doCastVote();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (voteError) {
+    return (
+      <TransactionError
+        message={voteError}
+        onRetry={() => {
+          setVoteError(null);
+          doCastVote();
+        }}
+        onGoBack={closeDialog}
+      />
+    );
+  }
 
   return <LoadingVote />;
 }
