@@ -74,6 +74,7 @@
     "ipdata": "^2.2.4",
     "isomorphic-dompurify": "^2.21.0",
     "jose": "^5.2.4",
+    "jsencrypt": "^3.5.4",
     "lodash": "^4.17.0",
     "lokijs": "^1.5.12",
     "lucide-react": "^0.258.0",

@@ -13,6 +13,7 @@ type DelegateProfileProps = {
     address: string;
     twitter?: string | null;
     discord?: string | null;
+    discourse?: string | null;
     email?: string | null;
     warpcast?: string | null;
     topIssues?:
@@ -108,6 +109,7 @@ export default function DelegateProfile({
                 address={profile.address}
                 twitter={profile.twitter}
                 discord={profile.discord}
+                discourse={profile.discourse}
                 warpcast={profile.warpcast}
                 votingPower={profile.votingPower}
               />

@@ -1,19 +1,23 @@
 import Image from "next/image";
 import discordIcon from "@/assets/discord.svg";
+import discourseIcon from "@/assets/discourse.svg";
 import xIcon from "@/assets/x.svg";
 import telegramIcon from "@/assets/telegram.svg";
 import toast from "react-hot-toast";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { DISCOURSE_BASE_URL } from "@/constants/discourse";
 
 const ICON_HEIGHT = 24;
 const ICON_WIDTH = 24;
 
 export function DelegateSocialLinks({
   discord,
+  discourse,
   twitter,
   warpcast,
 }: {
   discord?: string | null;
+  discourse?: string | null;
   twitter?: string | null;
   warpcast?: string | null;
 }) {
@@ -84,6 +88,28 @@ export function DelegateSocialLinks({
             width={ICON_WIDTH}
             src={discordIcon.src}
             alt="discord icon"
+          />
+        </button>
+      )}
+
+      {discourse && (
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            trackGenericEvent("Share Action", {
+              method: "discourse",
+              action_type: "open_profile",
+              target_url: `${DISCOURSE_BASE_URL}/u/${discourse}`,
+            });
+            window && window.open(`${DISCOURSE_BASE_URL}/u/${discourse}`, "_blank");
+          }}
+        >
+          <Image
+            height={ICON_HEIGHT}
+            width={ICON_WIDTH}
+            src={discourseIcon.src}
+            alt="Discourse icon"
           />
         </button>
       )}

@@ -33,9 +33,7 @@ export default function DelegateStatementFormSection({
   // Keep this value multiline
   const defaultValue = `A brief intro to yourself:
 
-A message to the community and ecosystem:
-
-Discourse username:`;
+A message to the community and ecosystem:`;
 
   return (
     <div className="flex flex-col py-8 px-6 border-b border-line text-primary">

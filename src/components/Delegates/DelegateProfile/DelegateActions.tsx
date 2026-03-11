@@ -20,12 +20,14 @@ export function DelegateActions({
   address,
   twitter,
   discord,
+  discourse,
   warpcast,
   votingPower,
 }: {
   address: string;
   twitter?: string | null;
   discord?: string | null;
+  discourse?: string | null;
   warpcast?: string | null;
   votingPower?: string | null;
 }) {
@@ -78,6 +80,7 @@ export function DelegateActions({
     <div className="flex flex-row items-stretch justify-between">
       <DelegateSocialLinks
         discord={discord}
+        discourse={discourse}
         twitter={twitter}
         warpcast={warpcast}
       />

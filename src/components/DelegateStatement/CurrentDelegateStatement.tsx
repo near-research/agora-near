@@ -38,6 +38,8 @@ export const DELEGATE_PROFILE_LIMITS = {
 const formSchema = z.object({
   agreeCodeConduct: z.boolean(),
   discord: z.string().max(DELEGATE_PROFILE_LIMITS.handle),
+  discourse: z.string().max(DELEGATE_PROFILE_LIMITS.handle).optional(),
+  discourseAuthToken: z.string().optional(),
   delegateStatement: z.string().max(DELEGATE_PROFILE_LIMITS.delegateStatement),
   displayName: z.string().max(DELEGATE_PROFILE_LIMITS.displayName).optional(),
   email: z.string().max(DELEGATE_PROFILE_LIMITS.email),
@@ -90,6 +92,8 @@ export default function CurrentDelegateStatement() {
       return {
         agreeCodeConduct: !requireCodeOfConduct,
         discord: delegateProfile?.discord || "",
+        discourse: delegateProfile?.discourse || "",
+        discourseAuthToken: "",
         delegateStatement: delegateProfile?.statement || "",
         displayName: "",
         email: delegateProfile?.email || "",

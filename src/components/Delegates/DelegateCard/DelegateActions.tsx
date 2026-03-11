@@ -71,6 +71,7 @@ export function DelegateActions({ delegate }: DelegateActionsProps) {
     <div className="flex flex-row items-stretch justify-between">
       <DelegateSocialLinks
         discord={delegate.discord}
+        discourse={delegate.discourse}
         twitter={delegate.twitter}
         warpcast={delegate.warpcast}
       />

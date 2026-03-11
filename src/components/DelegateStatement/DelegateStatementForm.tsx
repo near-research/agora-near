@@ -133,6 +133,8 @@ export default function DelegateStatementForm({
 
     const {
       discord,
+      discourse,
+      discourseAuthToken,
       delegateStatement,
       displayName,
       email,
@@ -147,6 +149,7 @@ export default function DelegateStatementForm({
       address: signedAccountId,
       twitter: sanitizeString(twitter),
       discord: sanitizeString(discord),
+      discourse: discourse ? sanitizeString(discourse) : undefined,
       email: sanitizeString(email),
       warpcast: sanitizeString(warpcast),
       statement: sanitizeString(delegateStatement),
@@ -157,6 +160,9 @@ export default function DelegateStatementForm({
       notificationPreferences,
       agreeCodeConduct: values.agreeCodeConduct,
     };
+
+    // Auth token sent separately — excluded from signed body to avoid persisting credentials
+    const discourseAuthTokenValue = discourseAuthToken || undefined;
 
     const serializedBody = JSON.stringify(body, undefined, "\t");
 
@@ -264,7 +270,7 @@ export default function DelegateStatementForm({
     try {
       response = await createDelegateStatement(
         {
-          data: body,
+          data: { ...body, discourseAuthToken: discourseAuthTokenValue },
           message: serializedBody,
           signature: signature.signature,
           publicKey: signature.publicKey,

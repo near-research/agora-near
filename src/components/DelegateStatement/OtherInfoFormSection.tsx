@@ -1,10 +1,11 @@
 import DelegateStatementInputGroup from "./DelegateStatementInputGroup";
 
 import Tenant from "@/lib/tenant/tenant";
-import { type UseFormReturn } from "react-hook-form";
+import { type UseFormReturn, useWatch } from "react-hook-form";
 import { type DelegateStatementFormValues } from "./CurrentDelegateStatement";
 import DelegateStatementBoolSelector from "./DelegateStatementBoolSelector";
 import NotificationSelector from "./NotificationSelector";
+import DiscourseConnect from "@/components/DiscourseConnect/DiscourseConnect";
 
 export default function OtherInfoFormSection({
   form,
@@ -16,6 +17,7 @@ export default function OtherInfoFormSection({
   const { ui } = Tenant.current();
   const requireCodeOfConduct = ui.toggle("delegates/code-of-conduct")?.enabled;
   const supportsNotifications = ui.toggle("email-subscriptions")?.enabled;
+  const linkedDiscourse = useWatch({ control: form.control, name: "discourse" });
 
   return (
     <div className="py-8 px-6 border-b border-line">
@@ -43,6 +45,19 @@ export default function OtherInfoFormSection({
               form={form}
             />
           </>
+        )}
+        {!hideOffChainFields && (
+          <DiscourseConnect
+            linkedUsername={linkedDiscourse}
+            onLinked={(username, authToken) => {
+              form.setValue("discourse", username, {
+                shouldDirty: true,
+              });
+              form.setValue("discourseAuthToken", authToken, {
+                shouldDirty: true,
+              });
+            }}
+          />
         )}
         <div className="col-span-full">
           {requireCodeOfConduct && (

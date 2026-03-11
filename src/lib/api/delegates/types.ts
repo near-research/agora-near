@@ -35,6 +35,7 @@ export type DelegateStatement = {
   };
   twitter: string;
   discord: string;
+  discourse?: string;
   email: string;
   createdAt: Date;
   updatedAt: Date;
@@ -47,6 +48,8 @@ export type CreateDelegateStatementInput = {
     address: string;
     twitter: string;
     discord: string;
+    discourse?: string;
+    discourseAuthToken?: string;
     email: string;
     warpcast: string;
     topIssues: {
@@ -70,6 +73,7 @@ export type DelegateProfile = {
   address: string;
   twitter?: string | null;
   discord?: string | null;
+  discourse?: string | null;
   email?: string | null;
   warpcast?: string | null;
   topIssues?:
